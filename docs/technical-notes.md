@@ -25,3 +25,15 @@ Functions that accept a path argument support a logical dot-delimited string for
 ### Sky API Description Integration
 
 The Sky API description specification is available directly as a subpath import using `json-schema`. This allows consumers to quickly access the schema validations without manually reading external documentation.
+
+In the schema:
+
+- Every method `response` requires `status`, which may be either a scalar integer (e.g., `200`) or a non-empty array of integers (e.g., `[ 200, 400 ]`). The `statuses` accessor normalizes both forms to an array of integers.
+- A method `request` may optionally declare `authorization` as a non-empty array of scheme names (e.g., `[ "rune", "email" ]`).
+
+### Query-String Fallback in `decode`
+
+Because Sky API collection templates are typically path-only (e.g., `/posts`) while incoming requests frequently carry query parameters for pagination or filtering (e.g., `/posts?limit=1` or `/authors?email=a%40b.com`), `decode` resolves targets in two passes:
+
+1. **Exact match pass**: Evaluates `URLCodex.match(template, target)` across all resources and templates so any resource declaring an explicit query template (e.g., `/search?{q}`) takes precedence.
+2. **Pathname fallback pass**: If no exact match is found and `target` contains `?`, extracts the pathname prefix before `?` and evaluates `URLCodex.match(template, pathname)` strictly against templates that do not contain `?`. Unmatched paths and targets that fail an explicit query template without a matching path-only template return `undefined`.

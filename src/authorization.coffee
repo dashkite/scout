@@ -1,4 +1,3 @@
-import * as Fn from "@dashkite/joy/function"
 import * as Type from "@dashkite/joy/type"
 import { generic } from "@dashkite/joy/generic"
 import method from "./method"

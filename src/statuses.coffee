@@ -1,4 +1,3 @@
-import * as Fn from "@dashkite/joy/function"
 import { generic } from "@dashkite/joy/generic"
 import * as Type from "@dashkite/joy/type"
 import get from "./get"
@@ -27,7 +26,13 @@ generic statuses,
 generic statuses,
   isMethod,
   ( method ) ->
-    method.response.status
+    { status } = method.response
+    if Type.isArray status
+      status
+    else if Type.isInteger status
+      [ status ]
+    else
+      []
 
 export default statuses
 export { statuses }

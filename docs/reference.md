@@ -26,8 +26,11 @@ Returns the list of permissible authorization schemes for a method, given either
 ## decode
 
 $\text{decode}: target \to specifier$
+$\text{decode}: request \to specifier$
 
-Given a URL target (path and query) and an API description (via currying), returns a resource specifier.
+Given a URL target (path and optional query) or a request object with a `target` property, and an API description (via currying), returns a resource specifier (`{ name, bindings }`), or `undefined` if no template matches.
+
+Templates are matched in two passes: first by exact `URLCodex.match` against the full `target` across all resources so explicit query templates (such as `/search?{q}`) take precedence; then, if `target` contains `?` and no exact match was found, by matching the pathname before `?` against path-only templates (templates without `?`).
 
 ## description
 
@@ -100,7 +103,7 @@ Returns a method signature given either a path and an API description, or a name
 $\text{statuses}: path \to statuses$
 $\text{statuses}: method \to statuses$
 
-Returns the list of possible statuses for a response, given either a path and an API description, or a method directly.
+Returns the list of possible statuses for a response, given either a path and an API description, or a method directly. A scalar integer `status` in the API description is normalized to a single-element array.
 
 ## template
 

@@ -1,4 +1,3 @@
-import * as Fn from "@dashkite/joy/function"
 import { generic } from "@dashkite/joy/generic"
 import * as Type from "@dashkite/joy/type"
 import * as Parsers from "@dashkite/url-codex/parsers"

@@ -31,17 +31,18 @@ docString = description "user", api
 2. Supply a logical dot-delimited path indicating the structure, such as `resource.method.signature` for a response, or simply the resource name for its documentation.
 3. Provide the API description to extract the associated property.
 
-## Evaluating Request Signatures
+## Evaluating Request and Response Signatures
 
-When preparing an HTTP request, creators must ensure the payload matches the expected schema and that the client provides appropriate authorization. Scout streamlines this validation by extracting specific signature constraints directly from the logical path.
+When preparing an HTTP request or handling a response, creators must ensure the payload matches the expected schema, that the client provides appropriate authorization, and that expected response statuses are handled. Scout streamlines this validation by extracting specific signature constraints directly from the logical path.
 
 ```coffeescript
-import { schema, authorization, accept } from "@dashkite/scout"
+import { schema, authorization, accept, statuses } from "@dashkite/scout"
 
 # assume api contains a loaded description
 payloadSchema = schema "user.post.request", api
 authSchemes = authorization "user.post", api
 mediaTypes = accept "user.post", api
+expectedStatuses = statuses "user.post", api
 
 # implementation of payload validation goes here
 # validate payload against payloadSchema
@@ -49,7 +50,7 @@ mediaTypes = accept "user.post", api
 
 1. Import the signature extraction functions.
 2. Pass the logical path of the target method or signature along with the API description.
-3. Inspect the returned schema, acceptable media types, and authorization requirements before dispatching the network request.
+3. Inspect the returned schema, acceptable media types, authorization requirements, and normalized response statuses before dispatching or handling the network request.
 
 ## Encoding Resource Specifiers
 
@@ -79,13 +80,14 @@ Serverside frameworks must translate incoming URL targets back into logical reso
 import { decode, traits } from "@dashkite/scout"
 
 # assume api contains a loaded description
-# assume targetPath represents an incoming request path
-targetPath = "/person/123"
+# assume targetPath represents an incoming request target
+targetPath = "/person/123?include=profile"
 
 specifier = decode targetPath, api
 resourceTraits = traits specifier.name, api
 ```
 
-1. Provide the literal URL target path and the API description to the decoder function.
-2. Receive the corresponding resource specifier, which includes the matched resource name and any populated binding variables.
-3. Optionally query the traits of the identified resource to retrieve abstract structural metadata.
+1. Provide the literal URL target (or a request object with a `target` property) and the API description to the decoder function.
+2. Scout matches explicit query templates against the full target first, and falls back to matching the pathname before `?` against path-only templates when no exact match exists.
+3. Receive the corresponding resource specifier, which includes the matched resource name and any populated binding variables (or `undefined` when no template matches).
+4. Optionally query the traits of the identified resource to retrieve abstract structural metadata.

@@ -16,6 +16,13 @@ $defs:
         type: array
         items:
           type: string
+      authorization:
+        description: >-
+          The list of authorization schemes required for the request.
+        type: array
+        minItems: 1
+        items:
+          type: string
 
   response:
     title: Response
@@ -33,10 +40,15 @@ $defs:
           type: string
       status:
         description: >-
-          The list of statuses the response can return.
-        type: array
-        items:
-          type: integer
+          The status or list of statuses the response can return.
+        anyOf:
+          - type: integer
+          - type: array
+            minItems: 1
+            items:
+              type: integer
+    required:
+      - status
 
   method:
     title: Method

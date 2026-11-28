@@ -1,7 +1,7 @@
 import { generic } from "@dashkite/joy/generic"
 import * as Type from "@dashkite/joy/type"
 
-isURL = ( value ) -> Type.isKind URL
+isURL = Type.isKind URL
 
 isOrigin = ( value ) ->
   ( Type.isString value ) && 
