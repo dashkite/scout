@@ -23,6 +23,18 @@ $\text{authorization}: method \to schemes$
 
 Returns the list of permissible authorization schemes for a method, given either a logical path or a method.
 
+## clear
+
+$\text{clear}: \to \emptyset$
+$\text{clear}: origin \to \emptyset$
+
+Evicts cached API descriptions and active in-flight discovery tracking. When `origin` is provided (as an origin string, domain string, `URL`, or `{ domain }` object), it normalizes the origin and removes only that origin's entries. When called without arguments or with `undefined`, it clears all cached and in-flight entries. Throws a `TypeError` if a non-undefined `origin` cannot be normalized.
+
+```coffeescript
+assert.equal ( clear "https://api.example.com" ), undefined
+assert.equal clear(), undefined
+```
+
 ## decode
 
 $\text{decode}: target \to specifier$
@@ -42,9 +54,15 @@ Given a logical path and an API description, returns the description property as
 
 $\text{discover}: origin \dashrightarrow api$
 $\text{discover}: domain \dashrightarrow api$
-$\text{discover}: resource \dashrightarrow api$
+$\text{discover}: url \dashrightarrow api$
+$\text{discover}: sky\_request \dashrightarrow api$
 
-Make a discovery call based on an origin, domain, or resource to fetch the API description.
+Resolves an API description from an HTTP(S) origin string, domain string, `{ domain }` object, `URL` instance, or Sky request descriptor, normalizing keys via `( new URL origin ).origin` and enriching the result with canonical `origin` and `domain` properties. Invalid inputs, non-HTTP(S) schemes, and URLs with credentials reject asynchronously with a `TypeError`. Concurrent calls for the same normalized origin share a single in-flight request, while resolved `2xx` responses are memoized in memory according to bounded `Cache-Control` freshness (`no-store`, `no-cache`, and `max-age=0` bypass caching; `max-age=N` ignores `s-maxage`, subtracts any numeric `Age` header, and clamps to a 3600-second ceiling; missing `Cache-Control` defaults to 60 seconds). Non-`2xx` responses resolve to `undefined` without caching, and rejected fetches leave the cache unpoisoned.
+
+```coffeescript
+api = await discover "https://api.example.com"
+assert api.resources?
+```
 
 ## encode
 
@@ -90,6 +108,19 @@ $\text{schema}: path \to schema$
 $\text{schema}: signature \to schema$
 
 Returns the schema associated with a signature, given either a path and an API description, or a signature directly.
+
+## seed
+
+$\text{seed}: origin \times api \to \emptyset$
+$\text{seed}: origin \times api \times max\_age \to \emptyset$
+
+Pre-populates the discovery cache for a normalized `origin` with an enriched copy `{ api..., origin, domain }` and clears any matching in-flight request so an older fetch cannot overwrite the seeded entry. The optional `max_age` parameter specifies the cache lifetime in seconds (defaulting to `60`, clamped to `3600`, or evicting the entry when `<= 0`). Throws a `TypeError` if `api` is not a plain object, `max_age` is not a finite number, or `origin` cannot be normalized.
+
+```coffeescript
+assert.equal ( seed "https://api.example.com", api ), undefined
+seeded = await discover "https://api.example.com"
+assert.equal seeded.origin, "https://api.example.com"
+```
 
 ## signature
 

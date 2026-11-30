@@ -1,15 +1,13 @@
-import Ajv from "ajv/dist/2020"
 import { test, success } from "@dashkite/amen"
 import print from "@dashkite/amen-console"
 import assert from "@dashkite/assert"
 
 # MUT
 import API from "../src"
-import jsonSchema from "../src/json-schema"
-
-SchemaValidator = Ajv
-validator = new SchemaValidator allowUnionTypes: true
-validateSchema = validator.compile jsonSchema
+import discoverTests from "./discover"
+import browserTests from "./browser"
+import schemaTests from "./schema"
+import decodeTests from "./decode"
 
 api =
   resources:
@@ -49,26 +47,13 @@ api =
             status: [ 200, 400 ]
             "content-type": [ "application/json" ]
 
-makeSchemaSpec = ({ request, response }) ->
-  method = {}
-  method.request = request if request?
-  method.response = response if response?
-  resources:
-    item:
-      template: "/items"
-      methods:
-        post: method
-
 do ->
 
   print await test "Scout", [
 
-    test "discover", [
-      test "origin"
-      test "domain"
-      test "sublime"
-    ]
-    
+    await discoverTests()
+    await browserTests()
+
     test "description", ->
       description = API.description "foo", api
       assert.equal description,
@@ -157,7 +142,7 @@ do ->
           .traits "bar", api
           .map ({ name }) -> name
         assert.deepEqual [ "baz", "buzz" ], traits
-    ]  
+    ]
 
     test "authorization", [
 
@@ -174,56 +159,7 @@ do ->
 
     ]
 
-    test "json-schema", [
-
-      test "accepts scalar integer response.status", ->
-        spec = makeSchemaSpec response: { status: 200 }
-        assert validateSchema spec
-
-      test "accepts non-empty integer array response.status", ->
-        spec = makeSchemaSpec response: { status: [ 200, 400 ] }
-        assert validateSchema spec
-
-      test "rejects missing response.status", ->
-        assert !( validateSchema makeSchemaSpec response: {} )
-        assert !( validateSchema makeSchemaSpec {} )
-
-      test "rejects empty or non-integer response.status", ->
-        assert !( validateSchema makeSchemaSpec response: { status: [] } )
-        assert !( validateSchema makeSchemaSpec response: { status: "200" } )
-        assert !( validateSchema makeSchemaSpec response: { status: [ "200" ] } )
-        assert !( validateSchema makeSchemaSpec response: { status: 200.5 } )
-
-      test "supports request.authorization schemes", ->
-        valid = makeSchemaSpec
-          request:
-            authorization: [ "rune", "email" ]
-          response:
-            status: 200
-        assert validateSchema valid
-
-        emptyAuth = makeSchemaSpec
-          request:
-            authorization: []
-          response:
-            status: 200
-        assert !( validateSchema emptyAuth )
-
-        nonArrayAuth = makeSchemaSpec
-          request:
-            authorization: "rune"
-          response:
-            status: 200
-        assert !( validateSchema nonArrayAuth )
-
-        nonStringAuth = makeSchemaSpec
-          request:
-            authorization: [ 123 ]
-          response:
-            status: 200
-        assert !( validateSchema nonStringAuth )
-
-    ]
+    await schemaTests()
 
     test "encode", ->
       resource =
@@ -233,111 +169,8 @@ do ->
           buzz: "def"
       assert.equal "/abc/def",
         API.encode resource, api
-  
-    test "decode", [
 
-      test "path template", ->
-        assert.deepEqual ( API.decode "/abc/def", api ),
-          name: "bar"
-          bindings:
-            baz: "abc"
-            buzz: "def"
-
-      test "query-string fallback on path-only templates", ->
-        decodeApi =
-          resources:
-            posts:
-              template: "/posts"
-            post:
-              template: "/posts/{post}"
-            authors:
-              template: "/authors"
-
-        assert.deepEqual ( API.decode "/posts", decodeApi ),
-          name: "posts"
-          bindings: {}
-
-        assert.deepEqual ( API.decode "/posts?limit=1", decodeApi ),
-          name: "posts"
-          bindings: {}
-
-        assert.deepEqual ( API.decode "/posts?limit=1&after=abc=", decodeApi ),
-          name: "posts"
-          bindings: {}
-
-        assert.deepEqual ( API.decode "/posts?title=Foo", decodeApi ),
-          name: "posts"
-          bindings: {}
-
-        assert.deepEqual ( API.decode "/authors?email=a%40b.com", decodeApi ),
-          name: "authors"
-          bindings: {}
-
-        assert.deepEqual ( API.decode "/posts/post-1?foo=bar", decodeApi ),
-          name: "post"
-          bindings:
-            post: "post-1"
-
-      test "explicit query template takes precedence over path-only", ->
-        decodeApi =
-          resources:
-            search:
-              template: "/search"
-            "search-query":
-              template: "/search?{q}"
-            explicit:
-              template: "/only-query?{q}"
-
-        assert.deepEqual ( API.decode "/search?q=hi", decodeApi ),
-          name: "search-query"
-          bindings:
-            q: "hi"
-
-        assert.deepEqual ( API.decode "/search", decodeApi ),
-          name: "search"
-          bindings: {}
-
-        assert.deepEqual ( API.decode "/only-query?q=hi", decodeApi ),
-          name: "explicit"
-          bindings:
-            q: "hi"
-
-        assert.equal undefined, ( API.decode "/only-query?other=1", decodeApi )
-
-      test "unknown path with query string returns undefined", ->
-        decodeApi =
-          resources:
-            posts:
-              template: "/posts"
-
-        assert.equal undefined, ( API.decode "/unknown", decodeApi )
-        assert.equal undefined, ( API.decode "/unknown?limit=1", decodeApi )
-
-      test "request object with target carrying query string", ->
-        decodeApi =
-          resources:
-            posts:
-              template: "/posts"
-            post:
-              template: "/posts/{post}"
-            authors:
-              template: "/authors"
-
-        assert.deepEqual ( API.decode { target: "/posts?limit=1" }, decodeApi ),
-          name: "posts"
-          bindings: {}
-
-        curriedRequest = API.decode target: "/posts/post-1?foo=bar"
-        assert.deepEqual ( curriedRequest decodeApi ),
-          name: "post"
-          bindings:
-            post: "post-1"
-
-        assert.deepEqual ( ( API.decode "/authors?email=a%40b.com" ) decodeApi ),
-          name: "authors"
-          bindings: {}
-
-    ]
+    await decodeTests api
 
     test "aggregates", [
       test "has aggregates"

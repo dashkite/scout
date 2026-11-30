@@ -1,4 +1,4 @@
-import discover from "./discover"
+import discover, { seed, clear } from "./discover"
 import get from "./get"
 import description from "./description"
 import decode from "./decode"
@@ -18,8 +18,10 @@ import traits from "./traits"
 import authorization from "./authorization"
 import aggregates from "./aggregates"
 
-API = {  
+API = {
   discover
+  seed
+  clear
   get
   description
   decode
@@ -42,6 +44,8 @@ API = {
 
 export {
   discover
+  seed
+  clear
   get
   description
   decode

@@ -2,7 +2,7 @@
 
 ## Discovering an API Description
 
-Before creators can analyze an API, they must locate its description document. Scout simplifies this process by providing a discovery mechanism that resolves an origin or domain into a structured API description.
+Before creators can analyze an API, they must locate its description document. Scout simplifies this process by resolving an origin, domain, or `URL` into a structured API description while automatically deduplicating concurrent in-flight requests and memoizing responses within bounded `Cache-Control` `max-age` limits.
 
 ```coffeescript
 import { discover } from "@dashkite/scout"
@@ -12,8 +12,30 @@ api = await discover "https://api.example.com"
 ```
 
 1. Import the discovery function from the library.
-2. Supply the origin or domain of the target service.
-3. Await the function to retrieve the fully resolved API description.
+2. Supply the origin, domain, or `URL` of the target service.
+3. Await the function to retrieve the resolved and memoized API description.
+
+## Seeding and Clearing the Discovery Cache
+
+Applications often load an API description during startup (for example, inside an application bootstrap flow) and want downstream helpers to reuse it immediately without issuing another network request. Scout supports pre-populating the in-memory cache with `seed` and invalidating single origins or the entire cache with `clear`.
+
+```coffeescript
+import { seed, discover, clear } from "@dashkite/scout"
+
+# pre-populate from a startup API payload with a 300-second TTL
+seed "https://api.example.com", startupApi, 300
+
+# subsequent discovery resolves from memory with zero HTTP requests
+api = await discover "https://api.example.com"
+
+# evict a single origin or omit the argument to clear all entries
+clear "https://api.example.com"
+```
+
+1. Import `seed`, `discover`, and `clear` from the library.
+2. Call `seed` with the target origin, the API description object, and an optional TTL in seconds (defaulting to 60 seconds and capped at 3600 seconds).
+3. Invoke `discover` anywhere in the application to retrieve the enriched, cached description without extra network calls.
+4. Call `clear` with an origin to evict a stale entry, or with no arguments to reset all cached and in-flight state.
 
 ## Navigating API Descriptions
 
@@ -23,8 +45,8 @@ Developers often need to extract deeply nested property values from an API descr
 import { get, description } from "@dashkite/scout"
 
 # assume api contains a loaded description
-postResponse = get "user.post.response", api
-docString = description "user", api
+postResponse = get "person.post.response", api
+docString = description "person", api
 ```
 
 1. Import the necessary lookup utilities from the library.
@@ -39,10 +61,10 @@ When preparing an HTTP request or handling a response, creators must ensure the 
 import { schema, authorization, accept, statuses } from "@dashkite/scout"
 
 # assume api contains a loaded description
-payloadSchema = schema "user.post.request", api
-authSchemes = authorization "user.post", api
-mediaTypes = accept "user.post", api
-expectedStatuses = statuses "user.post", api
+payloadSchema = schema "person.post.request", api
+authSchemes = authorization "person.post", api
+mediaTypes = accept "person.post", api
+expectedStatuses = statuses "person.post", api
 
 # implementation of payload validation goes here
 # validate payload against payloadSchema

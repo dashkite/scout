@@ -20,7 +20,7 @@ By default, all utility functions that take more than one argument are curried. 
 
 ### Path Resolution
 
-Functions that accept a path argument support a logical dot-delimited string format (e.g., `"user.post.response"`) or an array format (e.g., `[ "user", "post", "response" ]`). The library handles both forms transparently to maximize flexibility.
+Functions that accept a path argument support a logical dot-delimited string format (e.g., `"person.post.response"`) or an array format (e.g., `[ "person", "post", "response" ]`). The library handles both forms transparently to maximize flexibility.
 
 ### Sky API Description Integration
 
@@ -37,3 +37,12 @@ Because Sky API collection templates are typically path-only (e.g., `/posts`) wh
 
 1. **Exact match pass**: Evaluates `URLCodex.match(template, target)` across all resources and templates so any resource declaring an explicit query template (e.g., `/search?{q}`) takes precedence.
 2. **Pathname fallback pass**: If no exact match is found and `target` contains `?`, extracts the pathname prefix before `?` and evaluates `URLCodex.match(template, pathname)` strictly against templates that do not contain `?`. Unmatched paths and targets that fail an explicit query template without a matching path-only template return `undefined`.
+
+### In-Memory Discovery Memoization and Bounded Freshness
+
+Downstream libraries such as `@dashkite/belmont`, `@dashkite/sky-sublime`, `@dashkite/broadway`, and `@dashkite/arbor` call `discover` on every request or locator resolution. To eliminate redundant discovery round-trips while preserving HTTP freshness semantics, `src/discover.coffee` maintains module-level `cache` and `inflight` maps keyed by canonical origin (`( new URL origin ).origin`).
+
+- **Canonical key unification**: Origin strings (with or without trailing slashes or paths), `URL` instances, domain strings, and `{ domain }` objects normalize to the same canonical origin key across `discover`, `seed`, and `clear`.
+- **Race-safe in-flight deduplication**: Concurrent `discover` calls for an uncached origin share a single pending promise. Identity guards (`inflight.get(key) == promise`) and a `settled` flag ensure that synchronous throws, network rejections, non-`2xx` responses (`undefined`), and mid-flight `seed` or `clear` calls never poison the cache or evict newer requests.
+- **Bounded HTTP freshness alignment**: Response TTLs are derived from `Cache-Control` and `Age` headers. Directives `no-store`, `no-cache`, and `max-age=0` bypass memoization; `max-age=N` ignores `s-maxage`, subtracts any numeric `Age` header, and clamps to a 3600-second ceiling (`MAX_AGE_LIMIT`). When `Cache-Control` or `max-age` is omitted, Scout applies a bounded 60-second default (`DEFAULT_MAX_AGE`).
+- **Startup seeding and invalidation**: Application bootstrappers such as `@dashkite/arbor` can call `seed(origin, api, maxAge)` with already-fetched API metadata so subsequent `discover` calls resolve from memory with zero HTTP overhead, and tests or control-plane workflows can evict entries cleanly with `clear(origin?)`.
