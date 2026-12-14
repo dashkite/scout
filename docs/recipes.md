@@ -2,7 +2,7 @@
 
 ## Discovering an API Description
 
-Before creators can analyze an API, they must locate its description document. Scout simplifies this process by resolving an origin, domain, or `URL` into a structured API description while automatically deduplicating concurrent in-flight requests and memoizing responses within bounded `Cache-Control` `max-age` limits.
+Before creators can analyze an API, they must locate its description document. Scout simplifies this process by statelessly resolving an origin, domain, `URL`, or Sky request into a structured API description enriched with canonical `origin` and `domain` properties.
 
 ```coffeescript
 import { discover } from "@dashkite/scout"
@@ -12,30 +12,8 @@ api = await discover "https://api.example.com"
 ```
 
 1. Import the discovery function from the library.
-2. Supply the origin, domain, or `URL` of the target service.
-3. Await the function to retrieve the resolved and memoized API description.
-
-## Seeding and Clearing the Discovery Cache
-
-Applications often load an API description during startup (for example, inside an application bootstrap flow) and want downstream helpers to reuse it immediately without issuing another network request. Scout supports pre-populating the in-memory cache with `seed` and invalidating single origins or the entire cache with `clear`.
-
-```coffeescript
-import { seed, discover, clear } from "@dashkite/scout"
-
-# pre-populate from a startup API payload with a 300-second TTL
-seed "https://api.example.com", startupApi, 300
-
-# subsequent discovery resolves from memory with zero HTTP requests
-api = await discover "https://api.example.com"
-
-# evict a single origin or omit the argument to clear all entries
-clear "https://api.example.com"
-```
-
-1. Import `seed`, `discover`, and `clear` from the library.
-2. Call `seed` with the target origin, the API description object, and an optional TTL in seconds (defaulting to 60 seconds and capped at 3600 seconds).
-3. Invoke `discover` anywhere in the application to retrieve the enriched, cached description without extra network calls.
-4. Call `clear` with an origin to evict a stale entry, or with no arguments to reset all cached and in-flight state.
+2. Supply the origin, domain, `URL`, or `{ domain, lambda }` descriptor of the target service.
+3. Await the function to retrieve the resolved API description, delegating response caching to the underlying HTTP or Sky Gateway layers.
 
 ## Navigating API Descriptions
 

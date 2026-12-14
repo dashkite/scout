@@ -59,9 +59,13 @@ export default ->
 
     discoverJs = await fs.readFile ( path.join rootDir, "discover.js" ), "utf8"
     indexJs = await fs.readFile ( path.join rootDir, "index.js" ), "utf8"
-    for symbol in [ "discover", "seed", "clear" ]
-      assert ( discoverJs.includes symbol ),
-        "Missing #{ symbol } in build/browser/src/discover.js"
-      assert ( indexJs.includes symbol ),
-        "Missing #{ symbol } in build/browser/src/index.js"
+    assert ( discoverJs.includes "discover" ),
+      "Missing discover in build/browser/src/discover.js"
+    assert ( indexJs.includes "discover" ),
+      "Missing discover in build/browser/src/index.js"
+    for removed in [ "seed", "clear" ]
+      assert !( discoverJs.includes removed ),
+        "Unexpected #{ removed } in build/browser/src/discover.js"
+      assert !( indexJs.includes removed ),
+        "Unexpected #{ removed } in build/browser/src/index.js"
     return

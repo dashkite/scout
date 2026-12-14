@@ -4,12 +4,11 @@
 
 [![Hippocratic License HL3-CORE](https://img.shields.io/static/v1?label=Hippocratic%20License&message=HL3-CORE&labelColor=5e2751&color=bc8c3d)](https://firstdonoharm.dev/version/3/0/core.html)
 
-Scout provides convenience utilities for navigating, discovering, and interacting with Sky API descriptions. It handles origin-normalized API discovery with in-memory memoization, concurrent request deduplication, and functional metadata extraction.
+Scout provides convenience utilities for navigating, discovering, and interacting with Sky API descriptions. It handles pure, stateless origin-normalized API discovery and functional metadata extraction.
 
 ## Features
 
-- Discovers Sky API descriptions with origin-normalized memoization, in-flight deduplication, and bounded `Cache-Control` `max-age` freshness
-- Supports pre-seeding (`seed`) and explicit cache eviction (`clear`) for startup optimization and invalidation
+- Statelessly discovers Sky API descriptions from origins, domains, `URL` instances, or Sky requests
 - Extracts API properties such as resources, methods, authorization schemes, and media types
 - Supports functional composition with curried utility functions
 - Evaluates URL templates to encode and decode resource specifiers

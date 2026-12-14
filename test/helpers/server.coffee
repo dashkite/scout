@@ -2,8 +2,6 @@ import http from "node:http"
 import assert from "@dashkite/assert"
 import { sleep } from "@dashkite/joy/time"
 
-import { clear } from "../../src"
-
 sampleApi = ( version ) ->
   version: version
   resources:
@@ -44,17 +42,16 @@ withApiServer = ( optionsOrTask, maybeTask ) ->
     options = {}
     task = optionsOrTask
 
-  clear() unless options.keepCache
   state = hits: 0
   headers = options.headers ? "cache-control": "max-age=60"
 
   handler = ( req, res ) ->
-    state.hits += 1
+    hit = state.hits += 1
     await sleep options.delay if options.delay?
     if options.onRequest?
       handled = await options.onRequest req, res, state
       return if handled
-    version = options.version ? state.hits
+    version = options.version ? hit
     sendJson res, ( sampleApi version ), headers
 
   await withServer handler, ( origin ) ->
@@ -72,16 +69,6 @@ assertRejectsTypeError = ( promise ) ->
       "Expected TypeError, got #{ error?.constructor?.name }"
   assert rejected, "Expected Promise to reject with TypeError"
 
-assertThrowsTypeError = ( fn ) ->
-  threw = false
-  try
-    fn()
-  catch error
-    threw = true
-    assert ( error instanceof TypeError ),
-      "Expected TypeError, got #{ error?.constructor?.name }"
-  assert threw, "Expected synchronous TypeError"
-
 export {
   sampleApi
   closeServer
@@ -89,5 +76,4 @@ export {
   withApiServer
   sendJson
   assertRejectsTypeError
-  assertThrowsTypeError
 }
