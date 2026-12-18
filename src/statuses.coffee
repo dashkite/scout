@@ -13,14 +13,14 @@ statuses = generic name: "statuses"
 generic statuses,
   isPath,
   Type.isObject,
-  ( path, api ) -> 
+  ( path, api ) ->
     statuses get path, api
 
 # curried form, since we have a unary variant
 generic statuses,
   isPath,
   ( path ) ->
-    ( api ) -> 
+    ( api ) ->
       statuses get path, api
 
 generic statuses,

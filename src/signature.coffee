@@ -6,7 +6,7 @@ isPath = ( value ) ->
   ( Type.isString value ) ||
     ( Type.isArray value )
 
-isMethod = ( value ) -> 
+isMethod = ( value ) ->
   value?.request? || value?.response?
 
 signature = generic name: "signature"

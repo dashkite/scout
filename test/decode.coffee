@@ -22,18 +22,18 @@ queryApi =
       template: "/only-query?{q}"
 
 queryFallbackCases = [
-  [ "/posts", { name: "posts", bindings: {} } ]
-  [ "/posts?limit=1", { name: "posts", bindings: {} } ]
-  [ "/posts?limit=1&after=abc=", { name: "posts", bindings: {} } ]
-  [ "/posts?title=Foo", { name: "posts", bindings: {} } ]
-  [ "/authors?email=a%40b.com", { name: "authors", bindings: {} } ]
-  [ "/posts/post-1?foo=bar", { name: "post", bindings: { post: "post-1" } } ]
+  [ "/posts", { name: "posts", bindings: {}}]
+  [ "/posts?limit=1", { name: "posts", bindings: {}}]
+  [ "/posts?limit=1&after=abc=", { name: "posts", bindings: {}}]
+  [ "/posts?title=Foo", { name: "posts", bindings: {}}]
+  [ "/authors?email=a%40b.com", { name: "authors", bindings: {}}]
+  [ "/posts/post-1?foo=bar", { name: "post", bindings: { post: "post-1" }}]
 ]
 
 explicitQueryCases = [
-  [ "/search?q=hi", { name: "search-query", bindings: { q: "hi" } } ]
-  [ "/search", { name: "search", bindings: {} } ]
-  [ "/only-query?q=hi", { name: "explicit", bindings: { q: "hi" } } ]
+  [ "/search?q=hi", { name: "search-query", bindings: { q: "hi" }}]
+  [ "/search", { name: "search", bindings: {}}]
+  [ "/only-query?q=hi", { name: "explicit", bindings: { q: "hi" }}]
   [ "/only-query?other=1", undefined ]
 ]
 
@@ -78,7 +78,7 @@ export default ( api ) ->
         bindings:
           post: "post-1"
 
-      assert.deepEqual ( ( API.decode "/authors?email=a%40b.com" ) decodeApi ),
+      assert.deepEqual (( API.decode "/authors?email=a%40b.com" ) decodeApi ),
         name: "authors"
         bindings: {}
 

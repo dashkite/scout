@@ -26,7 +26,7 @@ generic schema,
 generic schema,
   isPath,
   ( path ) ->
-    ( api ) -> 
+    ( api ) ->
       schema get path, api
 
 generic schema,

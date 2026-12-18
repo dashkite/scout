@@ -24,7 +24,7 @@ generic method,
 generic method,
   Type.isString,
   isResource,
-  ( name, resource ) -> 
+  ( name, resource ) ->
     resource.methods[ name ]
 
 export default method

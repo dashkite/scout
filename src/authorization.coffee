@@ -4,7 +4,7 @@ import method from "./method"
 import { isPath } from "./get"
 
 isMethod = ( value ) -> value?.request? || value?.response?
-isMethodString = ( value ) -> 
+isMethodString = ( value ) ->
   value in [ "get", "put", "patch", "delete", "post", "options", "head" ]
 
 isResource = ( value ) -> value?.methods?

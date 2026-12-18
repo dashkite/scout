@@ -18,7 +18,7 @@ generic types,
 generic types,
   isPath,
   ( path ) ->
-    ( api ) -> 
+    ( api ) ->
       types get path, api
 
 generic types,

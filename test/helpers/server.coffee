@@ -27,7 +27,7 @@ withServer = ( handler, task ) ->
   finally
     await closeServer server
 
-sendJson = ( res, body, headers = {} ) ->
+sendJson = ( res, body, headers = {}) ->
   res.writeHead 200, {
     "content-type": "application/json"
     headers...

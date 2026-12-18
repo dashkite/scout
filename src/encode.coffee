@@ -27,7 +27,7 @@ generic encode,
   isResource,
   Type.isObject,
   ( resource, api ) ->
-    URLCodex.encode ( template resource.name, api ), 
+    URLCodex.encode ( template resource.name, api ),
       resource.bindings
 
 export default encode

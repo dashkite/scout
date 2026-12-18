@@ -18,8 +18,8 @@ makeSchemaSpec = ({ request, response }) ->
       methods:
         post: method
 
-invalidStatuses = [ [], "200", [ "200" ], 200.5 ]
-invalidAuthorizations = [ [], "rune", [ 123 ] ]
+invalidStatuses = [[], "200", [ "200" ], 200.5 ]
+invalidAuthorizations = [[], "rune", [ 123 ]]
 
 export default ->
   test "json-schema", [
@@ -28,15 +28,15 @@ export default ->
       assert validateSchema makeSchemaSpec response: { status: 200 }
 
     test "accepts non-empty integer array response.status", ->
-      assert validateSchema makeSchemaSpec response: { status: [ 200, 400 ] }
+      assert validateSchema makeSchemaSpec response: { status: [ 200, 400 ]}
 
     test "rejects missing response.status", ->
-      for spec in [ { response: {} }, {} ]
+      for spec in [{ response: {}}, {}]
         assert !( validateSchema makeSchemaSpec spec )
 
     test "rejects empty or non-integer response.status", ->
       for status in invalidStatuses
-        assert !( validateSchema makeSchemaSpec response: { status } )
+        assert !( validateSchema makeSchemaSpec response: { status })
 
     test "supports request.authorization schemes", ->
       valid = makeSchemaSpec

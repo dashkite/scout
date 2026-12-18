@@ -18,7 +18,7 @@ generic accept,
 generic accept,
   isPath,
   ( path ) ->
-    ( api ) -> 
+    ( api ) ->
       accept get path, api
 
 generic accept,

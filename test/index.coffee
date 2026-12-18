@@ -62,7 +62,7 @@ do ->
     test "resources", ->
       resources = API.resources api
       assert.equal resources.length, 3
-      assert.equal "foo", resources[0]?.name
+      assert.equal "foo", resources[ 0 ]?.name
 
     test "resource", ->
       resource = API.resource "foo", api
@@ -70,7 +70,7 @@ do ->
 
     test "templates", ->
       templates = API.templates "foo", api
-      assert.equal "/foo", templates[0]
+      assert.equal "/foo", templates[ 0 ]
 
     test "template", ->
       template = API.template "foo", api
@@ -91,7 +91,7 @@ do ->
     test "methods", ->
       methods = API.methods "foo", api
       assert.equal 1, methods.length
-      assert.equal "post", methods[0].name
+      assert.equal "post", methods[ 0 ].name
 
     test "method", ->
       method = API.method "foo.post", api
@@ -99,15 +99,15 @@ do ->
 
     test "signature", ->
       signature = API.signature "foo.post.response", api
-      assert.equal 200, signature.status[0]
+      assert.equal 200, signature.status[ 0 ]
 
     test "types", ->
       types = API.types "foo.post.response", api
-      assert.equal "application/json", types[0]
+      assert.equal "application/json", types[ 0 ]
 
     test "accept", ->
       accept = API.accept "foo.post", api
-      assert.equal "application/json", accept[0]
+      assert.equal "application/json", accept[ 0 ]
 
     test "schema", ->
       schema = API.schema "foo.post.request", api
@@ -126,7 +126,7 @@ do ->
       test "direct method object with scalar and array status", ->
         assert.deepEqual [ 204 ], API.statuses response: { status: 204 }
         assert.deepEqual [ 200, 400 ],
-          API.statuses response: { status: [ 200, 400 ] }
+          API.statuses response: { status: [ 200, 400 ]}
         assert.deepEqual [], API.statuses response: {}
 
     ]
